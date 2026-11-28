@@ -22,6 +22,19 @@ def test_add_requires_name_and_specialty(svc):
         svc.add("Dr X", " ", 800)
 
 
+# Added after code review on PR #2 (reviewer: fee and hours were unchecked)
+@pytest.mark.parametrize("fee", [0, -100, "free", None, True])
+def test_add_rejects_non_positive_or_non_numeric_fee(svc, fee):
+    with pytest.raises(ValidationError):
+        svc.add("Dr X", "Cardiology", fee)
+
+
+@pytest.mark.parametrize("start,end", [(17, 9), (9, 9), (-1, 10), (8, 25)])
+def test_add_rejects_bad_working_hours(svc, start, end):
+    with pytest.raises(ValidationError):
+        svc.add("Dr X", "Cardiology", 500, start_hour=start, end_hour=end)
+
+
 def test_get_unknown_doctor(svc):
     with pytest.raises(NotFoundError):
         svc.get(5)
