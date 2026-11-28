@@ -20,6 +20,10 @@ class DoctorService:
             raise ValidationError("name is required")
         if not isinstance(specialty, str) or not specialty.strip():
             raise ValidationError("specialty is required")
+        if isinstance(fee, bool) or not isinstance(fee, (int, float)) or fee <= 0:
+            raise ValidationError("fee must be a positive number")
+        if not (0 <= start_hour < end_hour <= 24):
+            raise ValidationError("working hours must satisfy 0 <= start < end <= 24")
         cur = self.db.execute(
             "INSERT INTO doctors(name, specialty, fee, start_hour, end_hour) VALUES (?,?,?,?,?)",
             (name.strip(), specialty.strip(), fee, start_hour, end_hour),
